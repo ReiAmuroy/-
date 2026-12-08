@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>源平合戦 ― 三つの戦いカードバトル</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--sea:#14222f;--sea2:#1f3446;--washi:#efe6d2;--ink:#231f1c;--aka:#b3262d;--shiro:#f3f1ea;--gold:#c9a24b;--atk:#8f1d22;--hp:#2c5a3e;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*:before,*:after{box-sizing:inherit}
+html,body{margin:0;height:100%}
+body{background:var(--sea);color:var(--washi);font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;overflow:hidden}
+#app{height:100%;display:flex;flex-direction:column;padding:6px 8px;gap:5px;max-width:560px;margin:0 auto}
+.bar{display:flex;align-items:center;gap:6px;min-height:38px}
+.log{flex:1;font-size:13px;line-height:1.4;color:#cfd8df}
+.hint{font-size:12px;color:var(--gold);line-height:1.3}
+button{font:inherit;font-weight:800;border:0;border-radius:4px;padding:10px 14px;background:var(--gold);color:var(--ink);cursor:pointer}
+button.sub{background:#2d4358;color:var(--washi);padding:10px 10px;font-size:13px}
+button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.4}
+.base{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:4px;border-left:10px solid var(--shiro);background:var(--sea2)}
+.base.h{border-left-color:var(--aka)}
+.base.tgt{outline:3px solid var(--gold);cursor:pointer}
+.base b{font-size:17px;font-weight:800;min-width:2.6em}
+.hpbar{flex:1;height:10px;background:#0c141c;border-radius:5px;overflow:hidden}
+.hpbar i{display:block;height:100%;background:var(--shiro);transition:width .4s}
+.base.h .hpbar i{background:var(--aka)}
+.base span{font-size:13px;min-width:3.4em;text-align:right}
+.field{display:flex;gap:5px;min-height:100px}
+.slot{flex:1;min-width:0}
+.sea{height:14px;flex:none;background:radial-gradient(circle at 50% 100%,transparent 52%,rgba(255,255,255,.16) 54% 60%,transparent 62%) 0 0/22px 14px,radial-gradient(circle at 50% 100%,transparent 52%,rgba(255,255,255,.09) 54% 60%,transparent 62%) 11px 7px/22px 14px}
+.u{width:100%;height:100px;background:var(--washi);color:var(--ink);border-radius:4px;border-top:5px solid var(--shiro);padding:5px 3px;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center}
+.u.h{border-top-color:var(--aka)}
+.u b{font-size:12px;line-height:1.2;font-weight:800}
+.u i{font-style:normal;font-size:10px;color:#fff;background:var(--ink);padding:1px 5px;border-radius:8px;margin-top:4px}
+.u s,.u em,.st s,.st em{text-decoration:none;font-style:normal;font-weight:800;font-size:18px}
+.u s,.st s{color:var(--atk)}.u em,.st em{color:var(--hp)}
+.u .nums{position:absolute;bottom:4px;left:0;right:0;display:flex;justify-content:space-around}
+.u.can{box-shadow:0 0 0 2px var(--gold);cursor:pointer}
+.u.sel{transform:translateY(-6px);box-shadow:0 0 0 3px #fff}
+.u.tgt{box-shadow:0 0 0 3px var(--gold);cursor:pointer}
+.u.hit{animation:hit .35s}
+@keyframes hit{25%{transform:translateX(-5px);background:#e9b4b4}75%{transform:translateX(5px)}}
+.hand{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 6px;margin-top:auto}
+.card{flex:0 0 94px;height:132px;background:var(--washi);color:var(--ink);border-radius:4px;border-top:5px solid var(--shiro);padding:6px;position:relative;cursor:pointer;text-align:left}
+.card.h{border-top-color:var(--aka)}
+.card.sp{border-top-color:var(--gold)}
+.card.dim{opacity:.5}
+.card b{display:block;font-size:13px;line-height:1.25;font-weight:800;padding-right:20px}
+.card p{margin:5px 0 0;font-size:10.5px;line-height:1.4}
+.co{position:absolute;right:4px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--aka);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+.st{position:absolute;left:6px;right:6px;bottom:4px;display:flex;justify-content:space-between}
+.st.sp{font-size:11px;color:#6b5a2a;font-weight:800}
+.inf{position:absolute;bottom:5px;left:50%;margin-left:-10px;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--ink);font-size:12px;font-weight:800;display:grid;place-items:center;background:transparent}
+.card.sp .inf{left:auto;right:6px;margin:0}
+.ov{position:fixed;inset:0;background:rgba(10,18,26,.95);display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:12px;padding:20px;text-align:center;z-index:5;overflow-y:auto}
+.ov>:first-child{margin-top:auto}.ov>:last-child{margin-bottom:auto}
+.ov.solid{background:#0a121a}
+.ov h1{font-size:44px;font-weight:800;margin:0;letter-spacing:.12em}
+.ov h2{font-size:26px;margin:0;font-weight:800}
+.ov h3{font-size:16px;margin:8px 0 0;color:var(--gold)}
+.ov p{margin:0;line-height:1.8;font-size:14px;max-width:25em}
+.ov .rule{color:var(--gold)}
+.ov dl{margin:0;text-align:left;font-size:13px;line-height:1.65;max-width:25em;color:#d6dde3}
+.ov dt{font-weight:800;color:var(--washi);margin-top:8px}
+.ov dd{margin:0}
+.dex{z-index:8;align-items:stretch;text-align:left}
+.dex>:first-child{margin-top:0}.dex>:last-child{margin-bottom:0}
+.dex button{align-self:center;flex:none}
+.ent{border-top:1px solid #345066;padding:9px 0}
+.ent b{font-size:16px}
+.ent p{font-size:13px;line-height:1.6;margin-top:2px}
+.ent .bio{color:#cfd8df}
+@media (prefers-reduced-motion:reduce){.u.hit{animation:none}.hpbar i{transition:none}}
+</style></head><body>
+<div id="app"></div>
+<script>
+const K={
+yoshitsune:{n:'源義経',c:4,a:5,h:4,k:'rush',d:'速攻：出陣したその番から攻撃できる',b:'頼朝の異母弟。鵯越、屋島、壇ノ浦と奇襲を重ねた軍略の天才。のち兄に疎まれ、奥州で最期を迎えた。'},
+yoritomo:{n:'源頼朝',c:5,a:3,h:6,bc:'buff',d:'出陣：味方全体の体力+1',b:'源氏の棟梁。鎌倉から指揮を執り、自らは戦場に出なかった。のち初代の征夷大将軍となる。'},
+benkei:{n:'武蔵坊弁慶',c:3,a:2,h:5,k:'taunt',d:'挑発：先にこの武将を倒さないと、ほかを攻撃できない',b:'義経に生涯仕えた怪力の僧兵。立ったまま主を守って果てたと伝わる。'},
+nasu:{n:'那須与一',c:2,a:2,h:2,bc:'ping',d:'出陣：敵武将1体に1ダメージ',b:'下野の弓の名手。屋島で、揺れる舟の扇の的を一矢で射抜いた。'},
+yoshinaka:{n:'木曽義仲',c:4,a:4,h:4,d:'力押しの猛将',b:'信濃で挙兵し、平家を都から追い落とした。だが都で孤立し、頼朝の軍に討たれた。'},
+noriyori:{n:'源範頼',c:2,a:2,h:3,d:'堅実な前線の将',b:'頼朝の異母弟。義経と並ぶ追討軍の大将で、九州方面から平家を追い詰めた。'},
+tomoe:{n:'巴御前',c:3,a:3,h:3,k:'rush',d:'速攻：出陣したその番から攻撃できる',b:'義仲に従った女武者。強弓と太刀の使い手で、一騎当千と語られる。'},
+kagetoki:{n:'梶原景時',c:3,a:2,h:4,bc:'draw1',d:'出陣：カードを1枚引く',b:'頼朝の信頼厚い軍目付。弁舌と判断に長けるが、義経とは衝突した。'},
+satou:{n:'佐藤継信',c:2,a:1,h:4,k:'taunt',d:'挑発：先にこの武将を倒さないと、ほかを攻撃できない',b:'義経の郎党。屋島で、義経をかばって教経の矢を受け討死した。'},
+hatake:{n:'畠山重忠',c:3,a:3,h:4,d:'誠実で力自慢の坂東武者',b:'武勇と清廉で知られる。鵯越で愛馬を背負って下ったという逸話を持つ。'},
+kumagai:{n:'熊谷直実',c:3,a:4,h:2,d:'一撃は重いが、守りは薄い',b:'坂東の猛者。一の谷で若い敦盛を討ち、その無常を悟って出家した。'},
+hiyodori:{n:'鵯越の逆落とし',c:4,sp:'aoe',d:'計略：敵武将全体に2ダメージ',b:'一の谷の背後の断崖を、義経が馬で駆け下りた奇襲。'},
+ogi:{n:'扇の的',c:2,sp:'bolt',d:'計略：敵の最も強い武将に3ダメージ（いなければ本陣に2）',b:'屋島の海上、平家が立てた扇を与一が射抜いた名場面。'},
+hyoro:{n:'兵糧調達',c:1,sp:'draw',d:'計略：カードを2枚引く',b:'遠征軍の命綱。糧が尽きれば、どんな名将も戦えない。'},
+shirahata:{n:'源氏の白旗',c:2,sp:'atk1',d:'計略：味方全体の攻撃+1',b:'源氏の旗は白、平家は赤。のちの紅白の由来とされる。'},
+kiyomori:{n:'平清盛',c:5,a:4,h:6,bc:'buff',d:'出陣：味方全体の体力+1',b:'武士として初めて太政大臣となり、平家の栄華を築いた。「平家にあらずんば人にあらず」とまで言われた。'},
+tomomori:{n:'平知盛',c:4,a:4,h:4,d:'冷静な総大将格',b:'清盛の四男。壇ノ浦で最後まで指揮を執り、「見るべき程の事は見つ」と言い残して入水した。'},
+noritsune:{n:'平教経',c:4,a:5,h:3,k:'rush',d:'速攻：出陣したその番から攻撃できる',b:'屋島、壇ノ浦で活躍した平家随一の猛将。船から船へ飛び移って戦った。'},
+shigemori:{n:'平重盛',c:3,a:2,h:5,k:'taunt',d:'挑発：先にこの武将を倒さないと、ほかを攻撃できない',b:'清盛の嫡男。人格者として知られたが、平家の衰えを見ずに病で世を去った。'},
+koremori:{n:'平維盛',c:2,a:2,h:3,d:'都育ちの貴公子',b:'重盛の子。富士川で水鳥の羽音を敵襲と誤り、総崩れで逃げた。'},
+munemori:{n:'平宗盛',c:2,a:1,h:4,k:'taunt',d:'挑発：先にこの武将を倒さないと、ほかを攻撃できない',b:'清盛の三男。平家の総領となるが、決断力に欠けると評された。'},
+tokiko:{n:'二位尼',c:3,a:1,h:4,bc:'heal3',d:'出陣：本陣の士気+3',b:'清盛の妻。壇ノ浦で幼い安徳天皇を抱き、「波の下にも都がございます」と入水した。'},
+atsumori:{n:'平敦盛',c:2,a:3,h:2,d:'若さゆえの勢い',b:'十六歳の若武者。笛の名手で、一の谷で熊谷直実に討たれた。'},
+tadanori:{n:'平忠度',c:3,a:3,h:3,d:'武と歌を兼ねた将',b:'歌の名手。一の谷で討たれ、その歌は後に勅撰集へ読み人知らずとして載った。'},
+shigehira:{n:'平重衡',c:3,a:3,h:4,d:'清盛の五男',b:'東大寺を焼いた南都焼き討ちの大将。一の谷で捕らえられた。'},
+awa:{n:'阿波民部重能',c:2,a:2,h:3,bc:'ping',d:'出陣：敵武将1体に1ダメージ',b:'平家の有力な家臣。壇ノ浦で源氏に寝返ったと伝わる。'},
+hiya:{n:'火矢',c:2,sp:'bolt',d:'計略：敵の最も強い武将に3ダメージ（いなければ本陣に2）',b:'火のついた矢で、舟や陣屋を焼く戦法。'},
+itsuku:{n:'厳島の加護',c:2,sp:'heal',d:'計略：本陣の士気+4',b:'平家が篤く信仰した、安芸の厳島神社の加護。'},
+fune:{n:'平家の船団',c:4,sp:'aoe',d:'計略：敵武将全体に2ダメージ',b:'瀬戸内の水軍を従えた平家の海上戦力。'}
+};
+const OG=['yoshitsune','yoritomo','benkei','nasu','yoshinaka','noriyori','tomoe','kagetoki','satou','hatake','kumagai','hiyodori','ogi','hyoro','shirahata'];
+const OH=['kiyomori','tomomori','noritsune','shigemori','koremori','munemori','tokiko','atsumori','tadanori','shigehira','awa','hiya','itsuku','fune'];
+const x=(id,n)=>Array(n).fill(id);
+const DG=[...x('noriyori',2),...x('nasu',2),...x('benkei',2),...x('ogi',2),...x('satou',1),'hiyodori','hyoro','shirahata','kagetoki','hatake','kumagai','yoshitsune','yoritomo','yoshinaka','tomoe'];
+const DHP=[...x('munemori',2),...x('atsumori',2),'koremori',...x('tadanori',2),'shigehira',...x('hiya',2),'itsuku','fune','tokiko','tomomori','noritsune','kiyomori','shigemori','awa'];
+const CH=[
+{t:'第一章　一の谷の戦い',s:'一の谷',y:'寿永三年（1184）二月',ehp:16,
+ story:'平家は福原の一の谷に陣を構えた。背後は断崖、前は海という堅い城だ。義経は、誰も思いつかない道から攻めようとしている。',
+ rule:'平家の士気は16。あなたは最初から兵が1多い。',
+ win:'義経は断崖を駆け下り、平家の陣は大混乱に陥った。平家は海へ逃れた。',
+ deck:[...x('shigemori',1),...x('munemori',2),...x('atsumori',2),...x('tadanori',2),...x('shigehira',2),...x('koremori',2),...x('hiya',2),'itsuku']},
+{t:'第二章　屋島の戦い',s:'屋島',y:'元暦二年（1185）二月',ehp:20,
+ story:'平家は四国の屋島に逃れ、海上に舟を並べて源氏を待ち受けた。嵐の夜、義経はわずかな兵で海を渡る。',
+ rule:'平家の士気は20。平家は手札が1枚多く、兵も1多く始まる。',
+ win:'与一の矢が扇を射抜き、源氏の士気は大いに上がった。平家はさらに西へ逃れていく。',
+ deck:[...x('munemori',2),...x('noritsune',2),'tomomori',...x('tadanori',1),...x('shigehira',2),'tokiko',...x('hiya',2),'itsuku','fune','shigemori']},
+{t:'最終章　壇ノ浦の戦い',s:'壇ノ浦',y:'元暦二年（1185）三月',ehp:24,
+ story:'関門海峡、最後の海戦。潮の流れは、はじめ平家に味方した。だが、潮目はやがて変わる。',
+ rule:'平家の士気は24。あなたの5ターン目から「潮目」が変わり、源氏の武将は攻撃+1（以後に出陣する武将も）。',
+ win:'潮は西へ向きを変え、平家は追い詰められた。二位尼は幼い天皇を抱いて入水し、平家は滅んだ。祇園精舎の鐘の声は、ここに現れた。',
+ deck:['kiyomori','tomomori','noritsune','shigemori','munemori',...x('tokiko',2),'shigehira','tadanori','awa',...x('hiya',2),...x('itsuku',2),...x('fune',2)]}
+];
+const CHH=[
+{t:'第一章　一の谷の戦い',s:'一の谷',y:'寿永三年（1184）二月',ehp:16,
+ story:'あなたは平家の大将。背後は断崖、前は海。この堅い城で、攻め寄せる源氏をしのげ。',
+ rule:'源氏の士気は16。あなたは最初から兵が1多い。',
+ win:'平家は一の谷を守り抜いた。もし義経の奇襲が失敗していたなら、歴史は違っていたかもしれない。',
+ deck:[...x('noriyori',2),'hatake',...x('kumagai',2),...x('nasu',2),'benkei','ogi','shirahata']},
+{t:'第二章　屋島の戦い',s:'屋島',y:'元暦二年（1185）二月',ehp:20,
+ story:'海上に舟を並べて待つ平家。嵐の夜に海を渡ってきた源氏の少数の軍を、返り討ちにせよ。',
+ rule:'源氏の士気は20。源氏は手札が1枚多く、兵も1多く始まる。',
+ win:'平家は源氏を海へ追い返した。教経の矢は、義経にも届くだろうか。',
+ deck:['noriyori',...x('nasu',2),...x('satou',2),'hatake','kumagai','yoshitsune','benkei',...x('ogi',2),'shirahata','hiyodori']},
+{t:'最終章　壇ノ浦の戦い',s:'壇ノ浦',y:'元暦二年（1185）三月',ehp:24,
+ story:'関門海峡、最後の海戦。潮は、はじめ平家に味方する。だが潮目が変われば、源氏が勢いを得る。',
+ rule:'源氏の士気は24。5ターン目から「潮目」が変わり、源氏の武将は攻撃+1。その前に決着をつけたい。',
+ win:'潮目が変わる前に、平家は源氏の大将を討ち取った。もし、そうなっていたなら……。',
+ deck:['yoshitsune','yoritomo','yoshinaka','tomoe','benkei','kagetoki','hatake',...x('nasu',2),...x('ogi',2),...x('hiyodori',2),...x('shirahata',2)]}
+];
+const sh=a=>[...a].sort(()=>Math.random()-.5);
+const sl=ms=>new Promise(r=>setTimeout(r,ms));
+const $=s=>document.querySelector(s);
+let G=null,sel=null,busy=false,mode='title',dex=null,opt='g',ok=false;
+const PH='980600ed92a8f6ca80442da32d28dd5c82f7600c298173f0e33f9b449ee039e7';
+async function login(){const v=($('#pw').value||'').trim();
+ try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));
+  const h=[...new Uint8Array(b)].map(n=>n.toString(16).padStart(2,'0')).join('');
+  if(h===PH){ok=true;return render()}}catch(e){}
+ $('#pwmsg').textContent='パスワードが違います'}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!ok&&$('#pw'))login()});
+const newP=(l,n,s)=>({name:n,side:s,hp:20,mhp:20,max:0,mana:0,list:l,deck:sh(l),hand:[],field:[]});
+const foe=p=>p===G.p?G.e:G.p;
+const log=s=>G.log=s;
+function draw(p,n){for(let i=0;i<n;i++){if(!p.deck.length)p.deck=sh(p.list);const c=p.deck.pop();if(p.hand.length<7)p.hand.push(c)}}
+function startTurn(p){p.max=Math.min(7,p.max+1);p.mana=p.max;p.field.forEach(u=>u.ready=true);draw(p,1)}
+function dmg(u,n){u.h-=n;u.hit=1}
+function clean(){[G.p,G.e].forEach(p=>p.field=p.field.filter(u=>u.h>0));if(G.e.hp<=0)G.over='win';else if(G.p.hp<=0)G.over='lose'}
+function fx(p,code){const f=foe(p);
+ if(code==='buff')p.field.forEach(u=>u.h++);
+ else if(code==='atk1')p.field.forEach(u=>u.a++);
+ else if(code==='ping'){if(f.field.length)dmg(f.field[Math.random()*f.field.length|0],1)}
+ else if(code==='heal3')p.hp=Math.min(30,p.hp+3);
+ else if(code==='heal')p.hp=Math.min(30,p.hp+4);
+ else if(code==='aoe')f.field.forEach(u=>dmg(u,2));
+ else if(code==='bolt'){if(f.field.length){dmg(f.field.reduce((a,b)=>b.a>a.a?b:a),3)}else f.hp-=2}
+ else if(code==='draw')draw(p,2);
+ else if(code==='draw1')draw(p,1)}
+function play(p,ix){const id=p.hand[ix],c=K[id];
+ if(c.c>p.mana||(!c.sp&&p.field.length>=4))return false;
+ p.mana-=c.c;p.hand.splice(ix,1);
+ if(c.sp){fx(p,c.sp);log(p.name+'が「'+c.n+'」を発動')}
+ else{const tide=G.tide===p.side&&G.turnNo>=5?1:0;
+  p.field.push({n:c.n,a:c.a+tide,h:c.h,k:c.k,ready:c.k==='rush'});if(c.bc)fx(p,c.bc);log(p.name+'が'+c.n+'を出陣させた')}
+ clean();return true}
+function targets(p){const f=foe(p),tz=f.field.filter(u=>u.k==='taunt');return tz.length?tz:[...f.field,'base']}
+function attack(p,u,t){const f=foe(p);u.ready=false;
+ if(t==='base'){f.hp-=u.a;log(u.n+'が'+f.name+'の本陣を突いた（士気-'+u.a+'）')}
+ else{dmg(t,u.a);dmg(u,t.a);log(u.n+'と'+t.n+'が打ち合い、互いに傷を負った')}
+ clean()}
+async function cpu(){
+ G.turn='e';startTurn(G.e);log(G.e.name+'の番…');render();await sl(800);
+ for(let i=0;i<9&&!G.over;i++){const e=G.e,pl=G.p;
+  const ok=c=>c.sp?({aoe:pl.field.length>=2,bolt:pl.field.length>=1,heal:e.hp<=14,draw:e.hand.length<=4,atk1:e.field.length>=2})[c.sp]:e.field.length<4;
+  let bi=-1;e.hand.forEach((id,ix)=>{const c=K[id];if(c.c<=e.mana&&ok(c)&&(bi<0||c.c>K[e.hand[bi]].c))bi=ix});
+  if(bi<0)break;play(e,bi);render();await sl(850)}
+ for(const u of [...G.e.field]){if(G.over)break;if(!u.ready||u.h<=0)continue;
+  let best=null,sc=-99;
+  targets(G.e).forEach(t=>{let s;
+   if(t==='base')s=(G.p.field.length?1:10)+(G.p.hp<=u.a?100:0);
+   else s=(u.a>=t.h?6:0)+(t.a>=u.h?-5:2)+t.a*.5+(t.k==='taunt'?1:0);
+   if(s>sc){sc=s;best=t}});
+  attack(G.e,u,best);render();await sl(850)}
+ G.turn='p'}
+async function endTurn(){if(busy||G.over)return;
+ if(G.two){sel=null;G.turnNo++;[G.p,G.e]=[G.e,G.p];startTurn(G.p);G.pass=true;log(G.p.name+'の番です');return render()}
+ busy=true;sel=null;await cpu();
+ if(!G.over){G.turnNo++;startTurn(G.p);log('あなたの番です');
+  if(G.tide&&G.turnNo===5){(G.p.side===G.tide?G.p:G.e).field.forEach(u=>u.a++);log('潮目が変わった！源氏の武将の攻撃+1')}}
+ busy=false;render()}
+function startCh(ch){const hm=opt==='h',c=(hm?CHH:CH)[ch];G={ch,hm,tide:ch===2?'g':null,p:hm?newP(DHP,'平家','h'):newP(DG,'源氏','g'),e:hm?newP(c.deck,'源氏','g'):newP(c.deck,'平家','h'),turn:'p',over:null,log:'',turnNo:1};
+ G.e.hp=G.e.mhp=c.ehp;draw(G.p,4);draw(G.e,4);
+ if(ch===0)G.p.max=1;
+ if(ch===1){G.e.max=1;draw(G.e,1)}
+ startTurn(G.p);sel=null;busy=false;mode='ch';log('カードをタップして武将を出陣させよう');render()}
+function start2p(){G={ch:-1,two:true,tide:null,p:newP(DG,'源氏','g'),e:newP(DHP,'平家','h'),turn:'p',over:null,log:'',turnNo:1,pass:true};draw(G.p,4);draw(G.e,5);startTurn(G.p);sel=null;busy=false;mode='play';log('源氏の先手です');render()}
+const ent=id=>{const c=K[id];return `<div class="ent"><b>${c.n}</b>（${c.sp?'計略':'武将'}・兵${c.c}${c.sp?'':'・攻'+c.a+'／体'+c.h}）<p>${c.d}</p><p class="bio">${c.b}</p></div>`};
+const dexH=()=>!dex?'':`<div class="ov dex">${dex==='all'?`<h2>人物図鑑</h2><h3>源氏</h3>${OG.map(ent).join('')}<h3>平家</h3>${OH.map(ent).join('')}`:ent(dex)}<button data-act="close">閉じる</button></div>`;
+const baseH=(p,cls,tg,extra)=>`<div class="base ${p.side}${tg?' tgt':''}" data-act="base"><b>${p.name}</b><div class="hpbar"><i style="width:${Math.max(0,Math.min(100,p.hp/p.mhp*100))}%"></i></div><span>士気${Math.max(0,p.hp)}</span>${extra||''}</div>`;
+function fieldH(p,own){const tl=sel!=null&&G.turn==='p'?targets(G.p):[];let h='';
+ for(let i=0;i<4;i++){const u=p.field[i];
+  if(!u){h+='<div class="slot"></div>';continue}
+  const can=own&&G.turn==='p'&&u.ready&&!busy&&!G.over,tg=!own&&tl.includes(u);
+  const tag=u.k==='rush'?'速攻':u.k==='taunt'?'挑発':'';
+  h+=`<div class="slot"><div class="u ${p.side}${can?' can':''}${own&&sel===i?' sel':''}${tg?' tgt':''}${u.hit?' hit':''}" data-act="${own?'mine':'foe'}" data-i="${i}"><b>${u.n}</b>${tag?`<i>${tag}</i>`:''}<div class="nums"><s>${u.a}</s><em>${u.h}</em></div></div></div>`}
+ return `<div class="field">${h}</div>`}
+function render(){const app=$('#app');
+ if(!ok){app.innerHTML=`<div class="ov"><h1>源平合戦</h1><p>パスワードを入力してください。</p><input id="pw" type="password" autocomplete="off" aria-label="パスワード" style="font:inherit;font-size:18px;padding:10px;border-radius:4px;border:0;width:min(260px,80%);text-align:center"><button data-act="login">入る</button><p id="pwmsg" class="rule"></p></div>`;return}
+ if(mode==='title'){app.innerHTML=`<div class="ov"><h1>源平合戦</h1><p>祇園精舎の鐘の声、諸行無常の響きあり。<br>一の谷、屋島、壇ノ浦。三つの戦いを勝ち抜け。</p><button data-act="newg">源氏で遊ぶ（CPU戦）</button><button data-act="newh">平家で遊ぶ（CPU戦）</button><button data-act="new2">ふたりで対戦</button><button class="sub" data-act="dex">人物図鑑</button>
+ <dl><dt>勝敗</dt><dd>相手の本陣の「士気」を先に0にすれば勝ち。</dd>
+ <dt>1ターンの流れ</dt><dd>①兵が回復し、カードを1枚引く<br>②手札をタップして、武将を出陣させたり計略を使う<br>③光っている味方武将をタップ→敵をタップして攻撃<br>④「ターン終了」を押す</dd>
+ <dt>カードの見方</dt><dd>赤丸の数字＝必要な兵　赤い数字＝攻撃力　緑の数字＝体力。手札の「i」を押すと人物の解説が見られる。</dd>
+ <dt>戦い方</dt><dd>武将同士が戦うと、互いに相手の攻撃力ぶんダメージを受け、体力が0で倒れる。本陣は反撃しない。出陣した武将は次の番から攻撃できる（速攻は即座に）。挑発の武将がいる間は、ほかを攻撃できない。</dd>
+ <dt>遊ぶモード</dt><dd>「源氏」「平家」はCPUと三つの戦いを進める（平家は「もしも」の歴史）。「ふたりで対戦」は1台を交代で使い、手番が変わるたびに画面が隠れる。源氏が先手で、平家は最初の手札が1枚多い。</dd></dl>
+ </div>${dexH()}`;return}
+ const g=G,c=g.two?{s:'二人対戦'}:(g.hm?CHH:CH)[g.ch],tl=sel!=null&&g.turn==='p'?targets(g.p):[];
+ const hint=g.turn!=='p'?g.e.name+'が動いています…':sel!=null?'攻撃する相手（金の枠）をタップ':'手札で出陣 → 光る武将で攻撃 → ターン終了';
+ app.innerHTML=`<div class="bar"><div class="log">${g.log}</div><button class="sub" data-act="dex">図鑑</button><button data-act="end"${busy||g.over?' disabled':''}>ターン終了</button></div>
+ <div class="hint">${c.s}｜${hint}</div>
+ ${baseH(g.e,'h',tl.includes('base'))}${fieldH(g.e,false)}<div class="sea"></div>${fieldH(g.p,true)}
+ ${baseH(g.p,'',false,`<span style="min-width:4em">兵 ${g.p.mana}/${g.p.max}</span>`)}
+ <div class="hand">${g.p.hand.map((id,i)=>{const d=K[id],can=g.turn==='p'&&!busy&&d.c<=g.p.mana&&(d.sp||g.p.field.length<4);
+  return `<div class="card ${g.p.side}${d.sp?' sp':''}${can?'':' dim'}" tabindex="0" data-act="hand" data-i="${i}"><span class="co">${d.c}</span><b>${d.n}</b><p>${d.d}</p>${d.sp?'<div class="st sp">計略</div>':`<div class="st"><s>${d.a}</s><em>${d.h}</em></div>`}<span class="inf" data-act="info" data-id="${id}">i</span></div>`}).join('')}</div>
+ ${g.pass?`<div class="ov solid"><h2>${g.p.name}の番</h2><p>端末を${g.p.name}の大将に渡してください。相手に手札が見えないようにしてから押します。</p><button data-act="pass">手札を見る</button></div>`:''}${mode==='ch'?`<div class="ov"><h2>${c.t}</h2><p>${c.y}</p><p>${c.story}</p><p class="rule">${c.rule}</p><button data-act="go">出陣</button></div>`:''}
+ ${g.over?`<div class="ov"><h2>${g.two?g.p.name+'の勝利':g.over==='win'?(g.ch===2?(g.hm?'平家、海を制す':'源平合戦、決着'):c.s+(g.hm?'を守り抜いた':'を制した')):(g.hm?'平家':'源氏')+'の旗、波間に消ゆ'}</h2><p>${g.two?'見事な采配でした。':g.over==='win'?c.win:'敗北…。この戦いをやり直そう。'}</p>${g.two?'<button data-act="new2">もう一度</button>':g.over==='win'?(g.ch<2?'<button data-act="next">次の戦いへ</button>':''):'<button data-act="retry">もう一度戦う</button>'}<button class="sub" data-act="title">タイトルへ</button></div>`:''}
+ ${dexH()}`;
+ [...G.p.field,...G.e.field].forEach(u=>u.hit=0)}
+$('#app').addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;
+ const a=el.dataset.act,i=+el.dataset.i;
+ if(a==='login')return login();
+ if(!ok)return;
+ if(a==='newg'){opt='g';return startCh(0)}
+ if(a==='newh'){opt='h';return startCh(0)}
+ if(a==='new2')return start2p();
+ if(a==='pass'){G.pass=false;return render()}
+ if(a==='next')return startCh(G.ch+1);
+ if(a==='retry')return startCh(G.ch);
+ if(a==='title'){mode='title';return render()}
+ if(a==='go'){mode='play';return render()}
+ if(a==='dex'){dex='all';return render()}
+ if(a==='info'){dex=el.dataset.id;return render()}
+ if(a==='close'){dex=null;return render()}
+ if(!G||mode!=='play'||busy||G.over||G.pass||G.turn!=='p')return;
+ if(a==='end')return endTurn();
+ if(a==='hand'){if(!play(G.p,i))log('兵が足りないか、戦場がいっぱいです');sel=null;return render()}
+ if(a==='mine'){const u=G.p.field[i];if(u&&u.ready)sel=sel===i?null:i;return render()}
+ if(sel==null)return;
+ const u=G.p.field[sel],t=a==='base'?'base':G.e.field[i];
+ if(u&&targets(G.p).includes(t)){attack(G.p,u,t);sel=null}
+ else log('その相手は攻撃できません（挑発の武将を先に倒そう）');
+ render()});
+render();
+</script></body></html>
